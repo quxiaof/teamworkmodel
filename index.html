@@ -1,1 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics Mechanical Design &amp; 5-Axis CNC Machining DFM Guide</title>
+  <meta name="description" content="Open-source engineering reference for robotics structural parts: 6061-T6 vs 7075-T6 material selection, bearing bore tolerances (±0.008mm), 5-axis CNC DFM rules, and anodizing specs." />
+  <meta name="keywords" content="robotics mechanical design, 5 axis cnc machining dfm, robotic components tolerance, 6061 vs 7075 robotics, robot structural parts manufacturing" />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --success: #059669;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background: #f8fafc;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 3.5rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid #60a5fa;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 2.1rem;
+      line-height: 1.25;
+      margin-bottom: 0.9rem;
+      font-weight: 800;
+    }
+    header p {
+      color: #cbd5e1;
+      max-width: 740px;
+      font-size: 1.05rem;
+    }
+    nav.toc {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: -1.5rem auto 2rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.92rem;
+    }
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav.toc a:hover { text-decoration: underline; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #f1f5f9;
+      color: #0f172a;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #1e293b;
+    }
+    p { margin-bottom: 0.95rem; }
+    ul { margin: 0.5rem 0 1rem 1.35rem; }
+    li { margin-bottom: 0.45rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td { background: #fafafa; }
+    code {
+      background: var(--code-bg);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      color: #0f172a;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.2rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.2rem 0;
+      font-size: 0.95rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .rule-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+      background: #f8fafc;
+    }
+    .rule-card strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: #0f172a;
+    }
+    .tag-ok { color: var(--success); font-weight: 700; }
+    .tag-warn { color: var(--warn); font-weight: 700; }
+    a.ext-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a.ext-link:hover { color: var(--accent-dark); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 2rem 1rem 3rem;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Robotics Mechanical Design & 5-Axis CNC Machining DFM Guide",
+    "description": "Engineering specifications for material selection, bearing tolerances, multi-axis tool access, and surface finishes in custom robotic hardware.",
+    "proficiencyLevel": "Expert",
+    "keywords": "5-axis CNC machining, robotic components, DFM, aluminum 7075, bearing tolerances"
+  }
+  </script>
+</head>
+<body>
 
+<header>
+  <div class="container">
+    <span class="badge">Open Hardware &amp; DFM Reference v1.2</span>
+    <h1>Robotics Mechanical Design &amp; 5-Axis CNC Machining DFM Guide</h1>
+    <p>Practical engineering specifications for robot arm linkages, harmonic drive housings, actuator mounts, and end-effector frames—built to minimize multi-setup machining cost while maintaining sub-0.01 mm joint concentricity.</p>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="toc" aria-label="Table of Contents">
+    <a href="#materials">1. Structural Material Matrix</a>
+    <a href="#tolerances">2. Joint &amp; Bearing Tolerances</a>
+    <a href="#dfm-rules">3. 5-Axis CNC DFM Rules</a>
+    <a href="#finishes">4. Surface Finishes</a>
+    <a href="#prototyping">5. Prototyping &amp; Low-Volume Sourcing</a>
+  </nav>
+
+  <section id="materials">
+    <h2>1. Structural Material Selection for Robotic Parts</h2>
+    <p>Weight-to-stiffness ratio directly governs dynamic inertia, motor torque sizing, and repeatability in articulated robots and mobile platforms. Use the comparison matrix below when specifying alloys for <a href="https://teamworkmodel.com/robot-parts/" class="ext-link" target="_blank" rel="noopener">precision robotic components</a>:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Yield Strength</th>
+          <th>Density</th>
+          <th>Best Robotic Application</th>
+          <th>Machinability &amp; Cost Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Aluminum 6061-T6</strong></td>
+          <td>~276 MPa</td>
+          <td>2.70 g/cm³</td>
+          <td>Chassis plates, sensor brackets, motor mounts, structural links</td>
+          <td>Baseline cost (1.0x); excellent weldability and anodizing response.</td>
+        </tr>
+        <tr>
+          <td><strong>Aluminum 7075-T6</strong></td>
+          <td>~503 MPa</td>
+          <td>2.81 g/cm³</td>
+          <td>High-load robot arm links, cycloidal/harmonic gearbox housings, end-effectors</td>
+          <td>~1.25x cost of 6061; nearly 2x strength with minimal weight penalty.</td>
+        </tr>
+        <tr>
+          <td><strong>Stainless Steel 304 / 316</strong></td>
+          <td>~215–290 MPa</td>
+          <td>8.00 g/cm³</td>
+          <td>Surgical/medical robot joints, food-grade grippers, corrosive environments</td>
+          <td>High wear &amp; corrosion resistance; slower feed rates increase cycle time.</td>
+        </tr>
+        <tr>
+          <td><strong>17-4 PH Stainless</strong></td>
+          <td>~1,000+ MPa (H900)</td>
+          <td>7.80 g/cm³</td>
+          <td>Output shafts, spline hubs, high-torque gripper jaws</td>
+          <td>Heat-treatable to high hardness; ideal where deflection is unacceptable.</td>
+        </tr>
+        <tr>
+          <td><strong>PEEK / Delrin (POM)</strong></td>
+          <td>~65–100 MPa</td>
+          <td>1.32–1.41 g/cm³</td>
+          <td>Low-friction wear pads, cable routing guides, electrical insulators</td>
+          <td>Lightweight &amp; self-lubricating; avoid tight tolerances (&lt; ±0.05 mm) on large spans.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="tolerances">
+    <h2>2. Joint, Bearing &amp; Gearbox Tolerance Standards</h2>
+    <p>Over-tolerancing every non-critical pocket can double CNC machining quotes. Apply tight tolerances strictly to datum bores, dowel holes, and mating flange faces:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Feature Type</th>
+          <th>Recommended Tolerance</th>
+          <th>GD&amp;T Callout</th>
+          <th>Engineering Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cross-Roller / Thin-Section Bearing Bore</strong></td>
+          <td><code>H6 / H7</code> (e.g., <code>±0.008 mm</code> to <code>±0.012 mm</code>)</td>
+          <td>Cylindricity <code>0.005 mm</code></td>
+          <td>Prevents raceway distortion and eliminates radial backlash in rotary joints.</td>
+        </tr>
+        <tr>
+          <td><strong>Harmonic Drive / Strain Wave Housing</strong></td>
+          <td><code>±0.010 mm</code></td>
+          <td>Concentricity <code>0.010 mm</code> to Datum A</td>
+          <td>Misalignment accelerates flexspline fatigue and increases acoustic noise.</td>
+        </tr>
+        <tr>
+          <td><strong>Dowel Pin Alignment Holes</strong></td>
+          <td><code>H7</code> (reamed)</td>
+          <td>True Position <code>Ø0.015 mm</code></td>
+          <td>Ensures repeatable re-assembly of end-effectors and wrist modules in the field.</td>
+        </tr>
+        <tr>
+          <td><strong>General Non-Mating Profiles &amp; Pockets</strong></td>
+          <td><code>±0.05 mm</code> to <code>±0.10 mm</code> (ISO 2768-m)</td>
+          <td>—</td>
+          <td>Allows high-speed roughing/finishing passes without secondary CMM setup.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Pro Tip on Dimensional Build-Up:</strong> When machining multi-axis wrist housings, specify a single primary mounting flange as <strong>Datum A</strong> and reference opposing bearing bores to it so both sides can be indexed in one <a href="https://teamworkmodel.com/cnc-machining/" class="ext-link" target="_blank" rel="noopener">5-axis CNC machining services</a> setup rather than re-fixturing on a 3-axis mill.
+    </div>
+  </section>
+
+  <section id="dfm-rules">
+    <h2>3. 5-Axis CNC Design for Manufacturability (DFM) Rules</h2>
+    <div class="grid-2">
+      <div class="rule-card">
+        <strong>Internal Corner Radii</strong>
+        <span class="tag-ok">Target: R &ge; 1/3 of cavity depth</span><br />
+        Avoid sharp 90° internal vertical corners. Standardizing pocket fillets to <code>R2.0 mm</code> or <code>R3.0 mm</code> allows rigid end mills to run without chatter.
+      </div>
+      <div class="rule-card">
+        <strong>Minimum Wall Thickness</strong>
+        <span class="tag-ok">Aluminum: &ge; 0.8 mm | Steel: &ge; 1.0 mm</span><br />
+        Ultra-thin lightweighting ribs vibrate during high-RPM milling, causing dimensional drift and poor surface finish.
+      </div>
+      <div class="rule-card">
+        <strong>Deep Hole &amp; Thread Depth</strong>
+        <span class="tag-warn">Limit tapped depth to 2.5x–3x diameter</span><br />
+        For blind M3/M4 holes in 6061-T6, drill pilot holes at least <code>1.5x pitch</code> deeper than the thread length and add Helicoil inserts for repeated disassembly.
+      </div>
+      <div class="rule-card">
+        <strong>Undercuts &amp; Angled Ports</strong>
+        <span class="tag-ok">Group features on &le; 5 faces</span><br />
+        5-axis indexing accesses top and all four side faces in one clamping, eliminating cumulative fixture error across actuator axes.
+      </div>
+    </div>
+  </section>
+
+  <section id="finishes">
+    <h2>4. Surface Treatments &amp; Dimensional Impact</h2>
+    <p>Post-machining coatings alter part dimensions and surface friction. Always note whether critical bearing bores must be masked prior to finishing:</p>
+    <ul>
+      <li><strong>Type II Anodizing (Clear / Black):</strong> Adds <code>5–12 µm</code> per surface (~50% penetration, ~50% build-up). Ideal for cosmetic and corrosion protection on external robot shells.</li>
+      <li><strong>Type III Hard Anodizing:</strong> Adds <code>25–50 µm</code> total thickness (<code>50–60 HRC</code> surface hardness). Mask <code>H6/H7</code> bearing bores or hone post-anodizing.</li>
+      <li><strong>Bead Blasting + Anodizing:</strong> Use <code>#120–#180</code> glass bead media to remove tool marks and achieve a uniform matte finish before anodizing.</li>
+      <li><strong>Electropolishing (Stainless Steel):</strong> Removes <code>10–25 µm</code> of surface material to eliminate micro-burrs and improve cleanability on medical/collaborative robot parts.</li>
+    </ul>
+    <p>For tighter cosmetic or wear specs, review standard <a href="https://teamworkmodel.com/surface-treatments/" class="ext-link" target="_blank" rel="noopener">custom surface treatments</a> alongside your 2D engineering drawing callouts.</p>
+  </section>
+
+  <section id="prototyping">
+    <h2>5. From Single Prototype to Pilot Production</h2>
+    <p>When validating a new robotic actuator or structural link:</p>
+    <ul>
+      <li><strong>Kinematic &amp; Cable-Routing Fit Check (1–3 units):</strong> Use SLA or SLS 3D printing to verify interference, bend radius of internal wiring harnesses, and sensor clearance before committing to billet aluminum.</li>
+      <li><strong>Functional Load &amp; Thermal Testing (1–20 units):</strong> Transition directly to multi-axis CNC machining in 6061-T6 or 7075-T6 with CMM inspection reports on critical bearing datums (<code>±0.008 mm</code> capability, no minimum order quantity).</li>
+      <li><strong>Bridge Production (50–500+ units):</strong> Optimize pocket geometry and standardize tool radii so multi-axis fixtures can run lights-out batches with consistent repeatability.</li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  <p>Maintained as an open engineering reference for robotics &amp; hardware developers. Contributions and tolerance benchmark PRs welcome.</p>
+</footer>
+
+</body>
+</html>
