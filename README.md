@@ -2,7 +2,7 @@
 
 An open-source engineering reference for robotics engineers, mechatronics teams, and hardware developers designing custom structural linkages, actuator housings, and precision end-effectors.
 
-👉 **Live Interactive Reference:** `https://<YOUR-GITHUB-USERNAME>.github.io/robotics-cnc-dfm-guide/`
+👉 *Live Interactive Reference:* [https://quxiaof.github.io/teamworkmodel/](https://quxiaof.github.io/teamworkmodel/)
 
 ---
 
